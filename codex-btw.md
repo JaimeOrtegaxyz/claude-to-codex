@@ -34,7 +34,7 @@ Context: $CONTEXT
 Question: $QUESTION"
 
 printf '%s' "$PROMPT" | codex exec \
-  --skip-git-repo-check --color never \
+  --ephemeral --skip-git-repo-check --color never \
   -C "$PWD" -o "$LAST" - \
   > "$FULL" 2>&1
 
