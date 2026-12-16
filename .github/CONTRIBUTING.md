@@ -1,13 +1,14 @@
 # Contributing to claude-to-codex
 
-Thanks for your interest! This repo is intentionally tiny — two Markdown slash-command files — so contributing is simple.
+Thanks for your interest! This repo is intentionally tiny — a skill, its caller script and one slash command — so contributing is simple.
 
 ## Trying your change
 
-There's no build or test suite. To test a change, copy the edited command file into your own Claude Code commands directory and use it:
+There's no build or test suite. To test a change, link your clone into Claude Code and use it:
 
 ```bash
-cp codex.md codex-btw.md ~/.claude/commands/
+ln -s "$PWD" ~/.claude/skills/codex
+ln -s "$PWD/codex-btw.md" ~/.claude/commands/codex-btw.md
 ```
 
 Then run `/codex` or `/codex-btw` in Claude Code (requires the [`codex` CLI](https://developers.openai.com/codex/cli) installed and logged in).

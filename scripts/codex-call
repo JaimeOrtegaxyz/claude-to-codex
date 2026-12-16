@@ -1,0 +1,3 @@
+#!/bin/sh
+# Find codex-call.mjs next to this file, through the skill symlink.
+exec node "$(cd "$(dirname "$0")" && pwd -P)/codex-call.mjs" "$@"
