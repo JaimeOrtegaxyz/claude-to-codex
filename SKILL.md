@@ -12,7 +12,7 @@ description: >
 argument-hint: "<what you want from Codex>"
 allowed-tools: Bash(*codex-call *)
 metadata:
-  version: "3.0.0"
+  version: "3.0.1"
 ---
 
 # Codex
@@ -87,12 +87,23 @@ CODEX_EOF
 - **References and edits:** attach with `-i` and say what each one is for ("image 1 is the
   one to edit: keep everything, make the mug blue"). To edit an earlier result, attach its
   file. There is no session to go back to, and none is needed.
+  - `codex-call` tells Codex to hand the attachments to the image model, and prints
+    `references passed: N/M` for each file. A warning there means the image was made from
+    the text alone: say so, don't report it as based on the references.
+  - When the result has to keep a reference's structure, write it as that image with one
+    change ("the result must be image 1 with one change, as if traced over it; don't redraw
+    it, don't add or remove anything"), then name the change. A description of a new image
+    gets a new image. Don't list example parts in brackets: every one gets drawn.
+  - Small or transparent references (icon previews): flatten them onto white and enlarge to
+    about 1024px before attaching.
+  - Before a batch built on references, make three or four and compare each with its
+    references.
 - **`--out`:** in a project, a folder beside its other generated sources, for example
   `explorations/<x>/codex-images/`. Outside one, leave it off: they go to
   `~/Pictures/codex`. Never a temp folder.
 - **Keep every image**, including the ones not picked, until the user says otherwise. The
-  `.codex.json` beside them records the request, the prompts sent, the references and this
-  Claude session's id.
+  `.codex.json` beside them records the request, the prompts sent, the references attached,
+  which of them reached the image model for each file, and this Claude session's id.
 - **Report** the full path of each file. The user picks; don't open the images to judge
   them unless asked.
 - **"That image Codex made the other day":** `codex-call images <words>` searches every

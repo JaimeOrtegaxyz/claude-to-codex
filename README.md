@@ -25,6 +25,7 @@ Coming from v2, delete `~/.claude/commands/codex.md`. The full method is in [`SK
 
 ## Versions
 
+- **v3.0.1**: Reference images now reach the image model. Before, `-i` showed them to Codex only, and the image was made from the text alone. Each file reports how many references were passed.
 - **v3.0.0**: `/codex` is a skill and takes any request, images included, instead of only opinions. `/codex-btw` no longer saves a session.
 - **v2.0.0**: Commands brief Codex with conversation context before asking.
 - **v1.0.0**: Initial release, a transparent passthrough to `codex exec`.

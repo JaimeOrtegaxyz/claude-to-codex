@@ -139,16 +139,21 @@ async function image() {
     type: 'object', additionalProperties: false, required: ['images', 'note'],
     properties: {
       note: str,
-      images: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['name', 'path', 'prompt'], properties: { name: str, path: str, prompt: str } } },
+      images: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['name', 'path', 'prompt', 'references'], properties: { name: str, path: str, prompt: str, references: { type: 'array', items: str } } } },
     },
   }))
+  // Attaching an image shows it to Codex, not to the image model: image_gen only gets the
+  // pictures Codex names in the call. Unasked, Codex sends the text alone.
+  const refNote = o.refs.length ? `The attached images are references or edit targets, in the order attached: image 1 is the first, and so on. The description says what each is for. Their files:
+${o.refs.map((f, i) => `  image ${i + 1}: ${f}`).join('\n')}
+  The image model does not see attachments by itself. In every image_gen call, pass the reference images that image's description uses as the tool's input images (referenced_image_paths, with the absolute paths above, in the order above); if the description doesn't single any out, pass all of them. Never make a prompt-only call for an image that has references.` : 'There are no reference images.'
   const r = await codex(['--ephemeral', '--color', 'never', '--output-schema', schema], `Generate the image or images described below with your built-in image_gen tool.
 
 - One image_gen call per image. Make exactly the images asked for; no extras, no retries for taste.
 - The description is finished art direction. Pass it on as written; don't add style, props or text of your own.
-- ${o.refs.length ? 'The attached images are references or edit targets, in the order attached. The description says what each is for.' : 'There are no reference images.'}
+- ${refNote}
 - Don't move, copy or edit files. The caller collects them.
-- Reply with one entry per image: a short lowercase name (use the one given, if any), the absolute path image_gen saved to, and the exact prompt you sent. Put refusals or failures in note, otherwise leave it empty.
+- Reply with one entry per image: a short lowercase name (use the one given, if any), the absolute path image_gen saved to, the exact prompt you sent, and references: the file paths you passed to image_gen as input images for that call (empty when none). Put refusals or failures in note, otherwise leave it empty.
 
 === IMAGES ===
 ${prompt}`)
@@ -166,7 +171,7 @@ ${prompt}`)
     let to, n = 0
     do { to = path.join(out, `${stem}-${run}${n || (made.length > 1 && !own) ? `-${n || i + 1}` : ''}${path.extname(src)}`); n = n ? n + 1 : 2 } while (fs.existsSync(to))
     move(src, to)
-    return { file: to, size: size(to), prompt: info?.prompt || '' }
+    return { file: to, size: size(to), prompt: info?.prompt || '', references: info?.references || [] }
   })
   if (made.length) {
     try { fs.rmdirSync(path.dirname(made[0])) } catch {}
@@ -176,8 +181,10 @@ ${prompt}`)
     }
     fs.writeFileSync(path.join(out, `${base}-${run}.codex.json`), JSON.stringify(rec, null, 2) + '\n')
     fs.appendFileSync(LEDGER, JSON.stringify(rec) + '\n')
-    for (const f of files) console.log(`${f.file}  ${f.size}`)
+    for (const f of files) console.log(`${f.file}  ${f.size}${o.refs.length ? `  references passed: ${f.references.length}/${o.refs.length}` : ''}`)
     console.log(`sidecar: ${path.join(out, `${base}-${run}.codex.json`)}`)
+    const blind = files.filter((f) => !f.references.length)
+    if (o.refs.length && blind.length) console.log(`[codex-call] warning: ${blind.length} image(s) were made without the image model seeing any reference:\n${blind.map((f) => `  ${f.file}`).join('\n')}`)
   }
   if (said.note) console.log(`note: ${said.note}`)
   if (r.code || !made.length) die(`[codex-call] codex exited ${r.code}, ${made.length} image(s) filed\n${r.log.slice(-3000)}`, r.code || 1)
